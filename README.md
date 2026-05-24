@@ -25,24 +25,24 @@ Three technologies are stacked to make the live generation feel real.
 
 ```mermaid
 flowchart LR
-    Q[3-question Quiz] --> G[Gemini 3.5 Flash]
-    G --> R[RocketRide Pipeline]
+    Q[3-question Quiz] --> R[RocketRide Pipeline]
     R --> M[GMI Cloud Inference]
-    M --> P[Streaming Playbook]
+    M --> G[Gemini 3.5 Flash]
+    G --> P[Streaming Playbook]
     P --> A[Authority]
     P --> T[Traction]
     P --> F[Funding]
     P --> V[Advise]
 
     classDef tech fill:#FF6600,stroke:#FF6600,color:#fff,font-weight:bold;
-    class G,R,M tech;
+    class R,M,G tech;
 ```
 
 | Layer | Role |
 |---|---|
-| **Gemini 3.5 Flash** | Drafts every piece of generated copy — diagnosis, LinkedIn post, 25 personalized cold emails, video scripts. Chosen for sub-second latency on short prompts. |
 | **RocketRide Pipeline** | Orchestrates the multi-stage flow (quiz → match → draft → render). Each playbook tab is a pipeline that can fan out in parallel and stream partial results back to the UI. |
 | **GMI Cloud Inference** | Runs Sarah's scoring + matching layer — founder thesis ↔ VCs, events, podcasts — at low cost per match so the demo can score 80+ entities live without breaking the bank. |
+| **Gemini 3.5 Flash** | Drafts every piece of generated copy on top of GMI's matches — diagnosis, LinkedIn post, 25 personalized cold emails, video scripts. Chosen for sub-second latency on short prompts. |
 
 ## Run it
 
