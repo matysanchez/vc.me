@@ -11,7 +11,7 @@ interface Props {
 
 export default function LinkedInPost({ startDelay = 0, onDone }: Props) {
   const { displayed, isDone } = useStreamingText(linkedInPost.body, {
-    charsPerSecond: 700,
+    charsPerSecond: 230,
     startDelay,
     onDone,
   });

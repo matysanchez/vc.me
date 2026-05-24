@@ -1,0 +1,123 @@
+{
+	"components": [
+		{
+			"id": "dropper_1",
+			"provider": "dropper",
+			"config": {
+				"hideForm": true,
+				"mode": "Source",
+				"parameters": {},
+				"type": "dropper"
+			},
+			"ui": {
+				"position": { "x": 20, "y": 220 },
+				"measured": { "width": 150, "height": 66 }
+			}
+		},
+		{
+			"id": "parse_1",
+			"provider": "parse",
+			"config": { "parameters": {} },
+			"input": [{ "lane": "tags", "from": "dropper_1" }],
+			"ui": {
+				"position": { "x": 200, "y": 220 },
+				"measured": { "width": 150, "height": 66 }
+			}
+		},
+		{
+			"id": "question_1",
+			"provider": "question",
+			"config": { "parameters": {} },
+			"input": [{ "lane": "text", "from": "parse_1" }],
+			"ui": {
+				"position": { "x": 380, "y": 220 },
+				"measured": { "width": 150, "height": 66 }
+			}
+		},
+		{
+			"id": "prompt_match_1",
+			"provider": "prompt",
+			"config": {
+				"instructions": [
+					"You are Sarah's traction match engine.",
+					"Input is JSON: { founder: { name, company, ICP, story }, events: Event[] }.",
+					"Score every event on dev-tool / AI-engineer / agent-builder density and likely buyer presence for this founder.",
+					"Drop events with fit < 25 (sip & paint, swim week, generic art shows).",
+					"Return valid JSON only: { matched_events: Array<{ id, fit: 'high'|'medium'|'low', score, category, scoring_notes }> }. Sort by score desc."
+				],
+				"parameters": {}
+			},
+			"input": [
+				{ "lane": "text", "from": "parse_1" },
+				{ "lane": "questions", "from": "question_1" }
+			],
+			"ui": {
+				"position": { "x": 560, "y": 220 },
+				"measured": { "width": 150, "height": 66 }
+			}
+		},
+		{
+			"id": "llm_gmi_cloud_1",
+			"provider": "llm_gmi_cloud",
+			"config": {
+				"profile": "deepseek-v3",
+				"deepseek-v3": {
+					"apikey": "${ROCKETRIDE_GMI_CLOUD_APIKEY}"
+				},
+				"parameters": {}
+			},
+			"input": [{ "lane": "questions", "from": "prompt_match_1" }],
+			"ui": {
+				"position": { "x": 740, "y": 220 },
+				"measured": { "width": 150, "height": 66 }
+			}
+		},
+		{
+			"id": "prompt_draft_1",
+			"provider": "prompt",
+			"config": {
+				"instructions": [
+					"You are Sarah's drafting voice. The upstream model gave you a ranked event list.",
+					"For each matched event, write a one-or-two sentence why_this_one that names a specific reason this founder should be in that room (audience overlap, host preference, recent attendees, or geographic relevance).",
+					"Return valid JSON only: { events: Array<{ id, fit, why_this_one, suggested_action: 'sponsor'|'attend'|'pitch'|'skip' }> }."
+				],
+				"parameters": {}
+			},
+			"input": [{ "lane": "answers", "from": "llm_gmi_cloud_1" }],
+			"ui": {
+				"position": { "x": 920, "y": 220 },
+				"measured": { "width": 150, "height": 66 }
+			}
+		},
+		{
+			"id": "llm_gemini_1",
+			"provider": "llm_gemini",
+			"config": {
+				"profile": "gemini-3-flash-preview",
+				"gemini-3-flash-preview": {
+					"apikey": "${ROCKETRIDE_GEMINI_APIKEY}"
+				},
+				"parameters": {}
+			},
+			"input": [{ "lane": "questions", "from": "prompt_draft_1" }],
+			"ui": {
+				"position": { "x": 1100, "y": 220 },
+				"measured": { "width": 150, "height": 66 }
+			}
+		},
+		{
+			"id": "response_answers_1",
+			"provider": "response_answers",
+			"config": { "laneName": "answers" },
+			"input": [{ "lane": "answers", "from": "llm_gemini_1" }],
+			"ui": {
+				"position": { "x": 1280, "y": 220 },
+				"measured": { "width": 150, "height": 66 }
+			}
+		}
+	],
+	"source": "dropper_1",
+	"project_id": "84f7ff4b-b729-4b8a-9b55-traction-playbook",
+	"viewport": { "x": 0, "y": 0, "zoom": 0.75 },
+	"version": 1
+}

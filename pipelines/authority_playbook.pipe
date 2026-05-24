@@ -1,0 +1,125 @@
+{
+	"components": [
+		{
+			"id": "dropper_1",
+			"provider": "dropper",
+			"config": {
+				"hideForm": true,
+				"mode": "Source",
+				"parameters": {},
+				"type": "dropper"
+			},
+			"ui": {
+				"position": { "x": 20, "y": 220 },
+				"measured": { "width": 150, "height": 66 }
+			}
+		},
+		{
+			"id": "parse_1",
+			"provider": "parse",
+			"config": { "parameters": {} },
+			"input": [{ "lane": "tags", "from": "dropper_1" }],
+			"ui": {
+				"position": { "x": 200, "y": 220 },
+				"measured": { "width": 150, "height": 66 }
+			}
+		},
+		{
+			"id": "question_1",
+			"provider": "question",
+			"config": { "parameters": {} },
+			"input": [{ "lane": "text", "from": "parse_1" }],
+			"ui": {
+				"position": { "x": 380, "y": 220 },
+				"measured": { "width": 150, "height": 66 }
+			}
+		},
+		{
+			"id": "prompt_match_1",
+			"provider": "prompt",
+			"config": {
+				"instructions": [
+					"You are Sarah, VC.me's authority match engine.",
+					"Input is a JSON object: { founder: { name, company, positioning, story }, outreach_targets: OutreachTarget[] }.",
+					"Score every outreach target (podcast, YouTube channel, newsletter) from 0 to 100 for fit with this founder's story. Use thesis overlap, audience overlap, host preference fit, and whether the founder has a credible angle.",
+					"Return valid JSON only: { diagnosis: string, matched_targets: Array<{ id, score, why_fit, suggested_angle }> }. Sort matched_targets by score desc."
+				],
+				"parameters": {}
+			},
+			"input": [
+				{ "lane": "text", "from": "parse_1" },
+				{ "lane": "questions", "from": "question_1" }
+			],
+			"ui": {
+				"position": { "x": 560, "y": 220 },
+				"measured": { "width": 150, "height": 66 }
+			}
+		},
+		{
+			"id": "llm_gmi_cloud_1",
+			"provider": "llm_gmi_cloud",
+			"config": {
+				"profile": "deepseek-v3",
+				"deepseek-v3": {
+					"apikey": "${ROCKETRIDE_GMI_CLOUD_APIKEY}"
+				},
+				"parameters": {}
+			},
+			"input": [{ "lane": "questions", "from": "prompt_match_1" }],
+			"ui": {
+				"position": { "x": 740, "y": 220 },
+				"measured": { "width": 150, "height": 66 }
+			}
+		},
+		{
+			"id": "prompt_draft_1",
+			"provider": "prompt",
+			"config": {
+				"instructions": [
+					"You are Sarah's drafting voice. The upstream model gave you a diagnosis + a ranked list of outreach targets.",
+					"Draft three artifacts in the founder's voice:",
+					"  1) linkedin_headline: a single sentence that owns the market conversation in the diagnosis.",
+					"  2) linkedin_post: a 5-to-8-line post starting from a sharp contrarian observation, ending with what the founder is building. No emojis. No hashtags.",
+					"  3) per_target_pitch: for each of the top 10 matched targets, write a 4-paragraph pitch tailored to that host's published format and audience.",
+					"Return valid JSON only: { linkedin_headline, linkedin_post, per_target_pitch: Array<{ target_id, subject, body }> }."
+				],
+				"parameters": {}
+			},
+			"input": [{ "lane": "answers", "from": "llm_gmi_cloud_1" }],
+			"ui": {
+				"position": { "x": 920, "y": 220 },
+				"measured": { "width": 150, "height": 66 }
+			}
+		},
+		{
+			"id": "llm_gemini_1",
+			"provider": "llm_gemini",
+			"config": {
+				"profile": "gemini-3-flash-preview",
+				"gemini-3-flash-preview": {
+					"apikey": "${ROCKETRIDE_GEMINI_APIKEY}"
+				},
+				"parameters": {}
+			},
+			"input": [{ "lane": "questions", "from": "prompt_draft_1" }],
+			"ui": {
+				"position": { "x": 1100, "y": 220 },
+				"measured": { "width": 150, "height": 66 }
+			}
+		},
+		{
+			"id": "response_answers_1",
+			"provider": "response_answers",
+			"config": { "laneName": "answers" },
+			"input": [{ "lane": "answers", "from": "llm_gemini_1" }],
+			"ui": {
+				"position": { "x": 1280, "y": 220 },
+				"measured": { "width": 150, "height": 66 }
+			}
+		}
+	],
+	"source": "dropper_1",
+	"project_id": "84f7ff4b-b729-4b8a-9b55-authority-playbook",
+	"viewport": { "x": 0, "y": 0, "zoom": 0.75 },
+	"version": 1
+}

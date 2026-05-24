@@ -44,7 +44,7 @@ export default function AuthorityPlaybook({ onComplete }: Props) {
   const [phase, setPhase] = useState<Phase>('init');
 
   useEffect(() => {
-    const t1 = window.setTimeout(() => setPhase('diagnose'), 250);
+    const t1 = window.setTimeout(() => setPhase('diagnose'), 700);
     return () => window.clearTimeout(t1);
   }, []);
 
@@ -125,10 +125,10 @@ function GenerationHeader({ phase }: { phase: Phase }) {
 function DiagnosisCard({ onDone }: { onDone: () => void }) {
   const intro = 'Sarah noticed one clear market conversation you should own:';
   const { displayed: introOut, isDone: introDone } = useStreamingText(intro, {
-    charsPerSecond: 600,
+    charsPerSecond: 260,
   });
   const { displayed: quoteOut, isDone: quoteDone } = useStreamingText(founder.diagnosis, {
-    charsPerSecond: 400,
+    charsPerSecond: 180,
     enabled: introDone,
     onDone,
   });
@@ -182,13 +182,13 @@ function DiagnosisCard({ onDone }: { onDone: () => void }) {
 }
 
 function ActionsSection({ onDone }: { onDone: () => void }) {
-  const revealed = useSequentialReveal(authorityActions.length, 200);
+  const revealed = useSequentialReveal(authorityActions.length, 380);
   const firedRef = useRef(false);
 
   useEffect(() => {
     if (revealed >= authorityActions.length && !firedRef.current) {
       firedRef.current = true;
-      const t = window.setTimeout(onDone, 150);
+      const t = window.setTimeout(onDone, 280);
       return () => window.clearTimeout(t);
     }
   }, [revealed, onDone]);
@@ -396,19 +396,19 @@ function PostSection({ onDone }: { onDone: () => void }) {
       <p style={{ margin: '8px 0 18px', fontSize: 14, color: 'var(--yc-text-muted)' }}>
         Drop this on LinkedIn today. Copy is below — image is already mocked.
       </p>
-      <LinkedInPost startDelay={120} onDone={onDone} />
+      <LinkedInPost startDelay={300} onDone={onDone} />
     </section>
   );
 }
 
 function OutreachSection({ onDone }: { onDone: () => void }) {
-  const revealed = useSequentialReveal(outreachTargets.length, 28);
+  const revealed = useSequentialReveal(outreachTargets.length, 55);
   const firedRef = useRef(false);
 
   useEffect(() => {
     if (revealed >= outreachTargets.length && !firedRef.current) {
       firedRef.current = true;
-      const t = window.setTimeout(onDone, 200);
+      const t = window.setTimeout(onDone, 350);
       return () => window.clearTimeout(t);
     }
   }, [revealed, onDone]);
